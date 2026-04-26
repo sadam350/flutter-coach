@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1D9E75">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flutter Coach">
+<link rel="manifest" href="manifest.json">
+<title>Flutter Coach — Sadam</title>
+<style>
+:root{
+  --green:#1D9E75;--green-light:#E1F5EE;--green-dark:#085041;
+  --bg:#f8f9fa;--card:#fff;--text:#1a1a2e;--muted:#6c757d;
+  --border:#e9ecef;--code-bg:#1e1e2e;--radius:12px;--shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:80px}
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 8px;cursor:pointer;border:none;background:none;color:var(--muted);font-size:10px;gap:3px;transition:color .2s}
+.nav-item.active{color:var(--green)}
+.nav-item svg{width:22px;height:22px}
+/* HEADER */
+.header{background:var(--green);color:white;padding:52px 20px 20px;position:relative}
+.header h1{font-size:22px;font-weight:700}
+.header p{font-size:13px;opacity:.85;margin-top:4px}
+.badge-level{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:3px 10px;font-size:12px;margin-top:8px}
+/* SECTIONS */
+.section{display:none;padding:16px}
+.section.active{display:block}
+/* CARDS */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-sm{background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border)}
+/* PHASE PILLS */
+.phases{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.phases::-webkit-scrollbar{display:none}
+.phase-btn{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;color:var(--muted);transition:all .2s}
+.phase-btn.active{background:var(--green);color:white;border-color:var(--green)}
+/* LESSON CARD */
+.lesson{background:var(--card);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow)}
+.lesson-head{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.lesson-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.lesson-info{flex:1;min-width:0}
+.lesson-title{font-size:14px;font-weight:600;color:var(--text)}
+.lesson-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.lesson-arrow{color:var(--muted);transition:transform .2s;font-size:18px}
+.lesson.open .lesson-arrow{transform:rotate(90deg)}
+.lesson-body{display:none;padding:0 14px 14px}
+.lesson.open .lesson-body{display:block}
+/* CODE BLOCK */
+.code{background:var(--code-bg);border-radius:10px;padding:14px;font-family:'Courier New',monospace;font-size:12px;color:#cdd6f4;overflow-x:auto;margin:10px 0;white-space:pre;line-height:1.6}
+.kw{color:#89b4fa}.str{color:#a6e3a1}.num{color:#fab387}.cm{color:#585b70}.fn{color:#cba6f7}
+/* ANALOGY BOX */
+.analogy{background:var(--green-light);border-left:3px solid var(--green);border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;color:var(--green-dark);margin:10px 0}
+/* QUIZ */
+.quiz-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.progress-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:var(--green);border-radius:4px;transition:width .4s}
+.score-txt{font-size:14px;font-weight:700;color:var(--green)}
+.q-card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:12px;box-shadow:var(--shadow)}
+.q-num{font-size:12px;color:var(--muted);margin-bottom:8px}
+.q-text{font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px;line-height:1.5}
+.opt{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;text-align:left;cursor:pointer;margin-bottom:8px;color:var(--text);transition:all .2s;display:block}
+.opt:hover{border-color:var(--green)}
+.opt.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.opt.wrong{background:#FCEBEB;border-color:#E24B4A;color:#791F1F}
+.opt:disabled{cursor:default}
+/* EXERCISE */
+.ex-filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.diff-tag{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:none;font-weight:500}
+.diff-all{background:var(--text);color:white}
+.diff-easy{background:#EAF3DE;color:#27500A}
+.diff-med{background:#FEF3C7;color:#92400E}
+.diff-hard{background:#FCEBEB;color:#791F1F}
+.diff-expert{background:#EDE9FE;color:#4C1D95}
+.ex-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:border-color .2s}
+.ex-card:hover{border-color:var(--green)}
+.ex-card.selected{border-color:var(--green)}
+.ex-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.ex-meta{display:flex;align-items:center;gap:8px}
+.phase-label{font-size:11px;color:var(--muted)}
+.diff-pill{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:500}
+/* EXERCISE DETAIL */
+.ex-detail{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.consigne-box{background:var(--bg);border-radius:10px;padding:12px;font-size:13px;line-height:1.7;margin-bottom:12px;border:1px solid var(--border)}
+textarea{width:100%;min-height:160px;background:var(--code-bg);color:#cdd6f4;font-family:'Courier New',monospace;font-size:12px;border:none;border-radius:10px;padding:14px;resize:vertical;line-height:1.6}
+textarea:focus{outline:2px solid var(--green)}
+.btn{width:100%;background:var(--green);color:white;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;margin-top:10px;transition:opacity .2s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:var(--bg);color:var(--text);border:1.5px solid var(--border)}
+.result{border-radius:10px;padding:14px;font-size:13px;line-height:1.8;margin-top:12px;white-space:pre-wrap}
+.result.ok{background:#EAF3DE;border-left:4px solid #639922;color:#1a2e1a}
+.result.ko{background:#FCEBEB;border-left:4px solid #E24B4A;color:#2e1a1a}
+.result.partial{background:#FEF3C7;border-left:4px solid #F59E0B;color:#2e2a1a}
+/* PROGRESS */
+.progress-section .card{text-align:center;padding:20px}
+.big-num{font-size:42px;font-weight:700;color:var(--green)}
+.phase-progress{margin-bottom:10px}
+.phase-label-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.pbar{height:10px;background:var(--border);border-radius:5px;overflow:hidden}
+.pbar-fill{height:100%;background:var(--green);border-radius:5px}
+/* SETTINGS */
+.settings-card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.settings-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+.settings-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--text);background:var(--card)}
+.settings-input:focus{outline:none;border-color:var(--green)}
+.settings-hint{font-size:12px;color:var(--muted);margin-top:6px}
+/* LOADING */
+.loading{text-align:center;padding:24px;color:var(--muted)}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* BACK BTN */
+.back-btn{display:flex;align-items:center;gap:6px;background:none;border:none;color:white;font-size:14px;cursor:pointer;padding:0;margin-bottom:12px;opacity:.9}
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a2e;color:white;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:all .3s;z-index:200;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* API KEY BANNER */
+.api-banner{background:#FEF3C7;border:1px solid #F59E0B;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;color:#92400E;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- HEADER -->
+<div class="header" id="main-header">
+  <h1>Flutter Coach</h1>
+  <p>De débutant à Senior Flutter</p>
+  <div class="badge-level" id="level-badge">Niveau: Débutant</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SECTIONS -->
+<div class="section active" id="sec-learn">
+  <div class="phases" id="phases-nav"></div>
+  <div id="lessons-list"></div>
+</div>
+
+<div class="section" id="sec-quiz">
+  <div class="quiz-header">
+    <span class="q-num" id="q-phase-label">Toutes phases</span>
+    <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+    <span class="score-txt" id="q-score">0/0</span>
+  </div>
+  <div id="quiz-phase-select" style="margin-bottom:14px"></div>
+  <div id="quiz-content"></div>
+</div>
+
+<div class="section" id="sec-exercises">
+  <div id="ex-api-check"></div>
+  <div class="ex-filters">
+    <button class="diff-tag diff-all" onclick="filterEx('all')">Tous</button>
+    <button class="diff-tag diff-easy" onclick="filterEx('Facile')">Facile</button>
+    <button class="diff-tag diff-med" onclick="filterEx('Moyen')">Moyen</button>
+    <button class="diff-tag diff-hard" onclick="filterEx('Difficile')">Difficile</button>
+    <button class="diff-tag diff-expert" onclick="filterEx('Expert')">Expert</button>
+  </div>
+  <div id="ex-list"></div>
+  <div id="ex-detail-view" style="display:none"></div>
+</div>
+
+<div class="section progress-section" id="sec-progress">
+  <div class="card">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:4px">Leçons complétées</p>
+    <div class="big-num" id="prog-num">0</div>
+    <p style="font-size:13px;color:var(--muted)" id="prog-total">sur 0 leçons</p>
+  </div>
+  <div class="card" id="phase-bars"></div>
+  <div class="card" style="text-align:center">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">Score quiz moyen</p>
+    <div class="big-num" id="quiz-avg">-</div>
+  </div>
+  <button class="btn btn-secondary" style="margin-top:4px" onclick="resetProgress()">Réinitialiser la progression</button>
+</div>
+
+<div class="section" id="sec-settings">
+  <div class="settings-card">
+    <div class="settings-label">Clé API Anthropic</div>
+    <input type="password" class="settings-input" id="api-key-input" placeholder="sk-ant-...">
+    <div class="settings-hint">Nécessaire pour la correction automatique des exercices. Obtiens ta clé sur console.anthropic.com</div>
+    <button class="btn" style="margin-top:10px" onclick="saveApiKey()">Enregistrer</button>
+  </div>
+  <div class="settings-card">
+    <div class="settings-label">A propos</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7">Flutter Coach v1.0<br>Formation complète Flutter — Débutant à Senior<br>Conçu pour Sadam — Formation personnalisée</p>
+  </div>
+  <div class="settings-card">
+    <div class="settings-label">Installer l'app</div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">
+      Sur iPhone: Safari → Partager → "Sur l'écran d'accueil"<br>
+      Sur Android: Chrome → Menu → "Ajouter à l'écran d'accueil"
+    </p>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showSection('learn',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h7"/></svg>
+    Leçons
+  </button>
+  <button class="nav-item" onclick="showSection('quiz',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 0 1 5.12 2.12c0 2-3 2.5-3 4.88M12 17h.01"/></svg>
+    Quiz
+  </button>
+  <button class="nav-item" onclick="showSection('exercises',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    Exercices
+  </button>
+  <button class="nav-item" onclick="showSection('progress',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+    Progrès
+  </button>
+  <button class="nav-item" onclick="showSection('settings',this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    Réglages
+  </button>
+</nav>
+</div>
+
+<script>
+const CURRICULUM = [
+  {
+    id:'p1', label:'Phase 1', title:'Dart — Le Langage', color:'#3B82F6', emoji:'📘',
+    lessons:[
+      {id:'p1l1', title:'Variables et Types', sub:'String, int, double, bool',
+       analogy:'Dart est typé — comme PHP strict_types, mais obligatoire !',
+       explanation:'En Dart, chaque variable doit avoir un type. Dart est fortement typé, ce qui évite les bugs.',
+       code:`void main() {\n  String nom    = "Sadam";   // Texte\n  int age       = 25;         // Entier\n  double taille = 1.75;       // Décimal\n  bool actif    = true;       // Vrai/Faux\n\n  // var = Dart devine le type automatiquement\n  var ville = "Cotonou";      // String\n  var annee = 2000;           // int\n\n  print("$nom a $age ans");   // Template literal\n  print("\${nom.toUpperCase()}"); // Expression dans string\n}`,
+       quiz_q:'Quel est le type pour stocker "Bonjour" en Dart ?',
+       quiz_opts:['int','bool','String','double'],
+       quiz_a:'String'},
+      {id:'p1l2', title:'Fonctions', sub:'void, return, paramètres',
+       analogy:'Comme function() en JavaScript mais avec les types obligatoires',
+       explanation:'Les fonctions en Dart nécessitent un type de retour. void = ne retourne rien.',
+       code:`// Fonction qui retourne un int\nint additionner(int a, int b) {\n  return a + b;\n}\n\n// Fonction qui ne retourne rien\nvoid afficher(String message) {\n  print(message);\n}\n\n// Fonction fléchée (comme JS arrow function)\nint carre(int n) => n * n;\n\nvoid main() {\n  int res = additionner(5, 3);\n  print(res);          // 8\n  print(carre(4));     // 16\n  afficher("Bonjour"); // Bonjour\n}`,
+       quiz_q:'Comment déclarer une fonction qui ne retourne rien ?',
+       quiz_opts:['null main()','void maFonction()','return maFonction()','function maFonction()'],
+       quiz_a:'void maFonction()'},
+      {id:'p1l3', title:'Conditions & Boucles', sub:'if/else, for, while, switch',
+       analogy:'Identique à JavaScript/PHP — tu connais déjà !',
+       explanation:'La syntaxe est quasi identique à JS. Le switch est très puissant en Dart.',
+       code:`void main() {\n  int age = 20;\n\n  // if / else if / else\n  if (age >= 18) {\n    print("Adulte");\n  } else if (age >= 13) {\n    print("Ado");\n  } else {\n    print("Enfant");\n  }\n\n  // Boucle for classique\n  for (int i = 0; i < 3; i++) {\n    print("Tour $i");\n  }\n\n  // Boucle for-in (comme foreach PHP)\n  List<String> pays = ["Bénin", "Togo", "Ghana"];\n  for (String p in pays) {\n    print(p);\n  }\n\n  // Switch\n  switch (age) {\n    case 18: print("Majeur !"); break;\n    default: print("Autre âge");\n  }\n}`,
+       quiz_q:'Quel mot-clé pour itérer sur une liste en Dart ?',
+       quiz_opts:['foreach','for-in','while','loop'],
+       quiz_a:'for-in'},
+      {id:'p1l4', title:'Listes et Maps', sub:'List<T>, Map<K,V>, Set',
+       analogy:'List = tableau JS. Map = objet JS / tableau associatif PHP',
+       explanation:'Les collections en Dart sont typées. On précise le type des éléments.',
+       code:`void main() {\n  // List (comme tableau JS)\n  List<String> fruits = ["Mangue", "Ananas", "Papaye"];\n  fruits.add("Banane");\n  print(fruits.length);     // 4\n  print(fruits[0]);         // Mangue\n  fruits.remove("Ananas");\n\n  // Map (comme objet JS)\n  Map<String, int> scores = {\n    "Ali":   95,\n    "Sadam": 88,\n    "Kofi":  72,\n  };\n  print(scores["Sadam"]);   // 88\n  scores["Nouveau"] = 100;\n\n  // Méthodes utiles\n  fruits.forEach((f) => print(f));\n  List<int> doubles = [1,2,3].map((n) => n*2).toList();\n  print(doubles); // [2, 4, 6]\n}`,
+       quiz_q:'Comment créer une liste typée de String en Dart ?',
+       quiz_opts:['Array<String>','List<String>','String[]','var[]'],
+       quiz_a:'List<String>'},
+      {id:'p1l5', title:'Classes et POO', sub:'class, constructor, extends',
+       analogy:'Comme les classes PHP/JS mais plus structuré',
+       explanation:'Dart est orienté objet. Tout est une classe, même les widgets Flutter !',
+       code:`// Définir une classe\nclass Voiture {\n  String marque;  // propriété\n  int annee;\n  \n  // Constructeur\n  Voiture(this.marque, this.annee);\n  \n  // Méthode\n  void afficher() {\n    print("$marque ($annee)");\n  }\n}\n\n// Héritage\nclass VoitureElectrique extends Voiture {\n  int autonomie;\n  \n  VoitureElectrique(String m, int a, this.autonomie)\n    : super(m, a); // appelle le parent\n  \n  @override\n  void afficher() {\n    super.afficher();\n    print("Autonomie: $autonomie km");\n  }\n}\n\nvoid main() {\n  var v = Voiture("Toyota", 2020);\n  v.afficher(); // Toyota (2020)\n  \n  var e = VoitureElectrique("Tesla", 2023, 500);\n  e.afficher();\n}`,
+       quiz_q:'Quel mot-clé pour hériter d\'une classe en Dart ?',
+       quiz_opts:['implements','inherits','extends','super'],
+       quiz_a:'extends'},
+    ]
+  },
+  {
+    id:'p2', label:'Phase 2', title:'Widgets de Base', color:'#10B981', emoji:'🧱',
+    lessons:[
+      {id:'p2l1', title:'Text & TextStyle', sub:'Afficher et styliser du texte',
+       analogy:'Comme <p>, <h1>, <span> en HTML avec du CSS inline',
+       explanation:'Text est le widget de base pour afficher du texte. TextStyle permet de le styliser.',
+       code:`Text(\n  "Bonjour Flutter !",\n  style: TextStyle(\n    fontSize: 24,\n    fontWeight: FontWeight.bold,\n    color: Colors.blue,\n    fontStyle: FontStyle.italic,\n    decoration: TextDecoration.underline,\n    letterSpacing: 1.5,\n  ),\n  textAlign: TextAlign.center,\n  maxLines: 2,\n  overflow: TextOverflow.ellipsis,\n)`,
+       quiz_q:'Quel widget Flutter pour afficher du texte ?',
+       quiz_opts:['Label','Text','Paragraph','Span'],
+       quiz_a:'Text'},
+      {id:'p2l2', title:'Container', sub:'La boite tout-terrain de Flutter',
+       analogy:'Comme un <div> CSS avec width, height, color, padding, margin, border-radius',
+       explanation:'Container est l\'équivalent du div HTML. Il peut contenir un seul enfant (child).',
+       code:`Container(\n  width: 200,\n  height: 100,\n  margin: EdgeInsets.all(16),       // marge extérieure\n  padding: EdgeInsets.all(12),      // marge intérieure\n  decoration: BoxDecoration(\n    color: Colors.blue,\n    borderRadius: BorderRadius.circular(12),\n    border: Border.all(color: Colors.black, width: 2),\n    boxShadow: [\n      BoxShadow(\n        color: Colors.grey.withOpacity(0.3),\n        blurRadius: 8,\n        offset: Offset(0, 4),\n      ),\n    ],\n  ),\n  child: Text("Contenu", style: TextStyle(color: Colors.white)),\n)`,
+       quiz_q:'Quel paramètre de Container pour la marge INTÉRIEURE ?',
+       quiz_opts:['margin','spacing','padding','inset'],
+       quiz_a:'padding'},
+      {id:'p2l3', title:'Row & Column', sub:'Les layouts fondamentaux',
+       analogy:'Comme Flexbox CSS — direction row ou column',
+       explanation:'Row et Column sont les widgets de layout les plus utilisés en Flutter.',
+       code:`// Column: empile en vertical\nColumn(\n  mainAxisAlignment: MainAxisAlignment.center,  // axe principal (vertical)\n  crossAxisAlignment: CrossAxisAlignment.start, // axe transversal (horizontal)\n  children: [\n    Text("Premier"),\n    SizedBox(height: 8),\n    Text("Deuxième"),\n  ],\n)\n\n// Row: aligne en horizontal\nRow(\n  mainAxisAlignment: MainAxisAlignment.spaceBetween,\n  children: [\n    Icon(Icons.home),\n    Text("Titre"),\n    Icon(Icons.settings),\n  ],\n)`,
+       quiz_q:'Quel paramètre contrôle l\'alignement sur l\'axe principal dans Column ?',
+       quiz_opts:['crossAxisAlignment','alignment','mainAxisAlignment','justify'],
+       quiz_a:'mainAxisAlignment'},
+      {id:'p2l4', title:'Scaffold & AppBar', sub:'Structure de base d\'une page',
+       analogy:'Scaffold = <body> HTML. AppBar = <header>. body = <main>',
+       explanation:'Scaffold fournit la structure visuelle de base d\'une page Material Design.',
+       code:`Scaffold(\n  appBar: AppBar(\n    title: Text("Ma Page"),\n    backgroundColor: Colors.green,\n    leading: IconButton(\n      icon: Icon(Icons.arrow_back),\n      onPressed: () => Navigator.pop(context),\n    ),\n    actions: [\n      IconButton(icon: Icon(Icons.search), onPressed: () {}),\n      IconButton(icon: Icon(Icons.more_vert), onPressed: () {}),\n    ],\n  ),\n  body: Center(child: Text("Contenu")),\n  floatingActionButton: FloatingActionButton(\n    onPressed: () {},\n    child: Icon(Icons.add),\n  ),\n  bottomNavigationBar: BottomNavigationBar(\n    items: [\n      BottomNavigationBarItem(icon: Icon(Icons.home), label: "Accueil"),\n      BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profil"),\n    ],\n  ),\n)`,
+       quiz_q:'Quel widget fournit la structure de base d\'une page Flutter ?',
+       quiz_opts:['Container','MaterialApp','Scaffold','Page'],
+       quiz_a:'Scaffold'},
+      {id:'p2l5', title:'Expanded & Flexible', sub:'Gestion des proportions',
+       analogy:'Comme flex: 1 et flex: 2 en CSS Flexbox',
+       explanation:'Expanded force un widget à prendre l\'espace disponible. flex contrôle la proportion.',
+       code:`Row(\n  children: [\n    // Prend 1/3 de l'espace\n    Expanded(\n      flex: 1,\n      child: Container(color: Colors.green, height: 100),\n    ),\n    // Prend 2/3 de l'espace\n    Expanded(\n      flex: 2,\n      child: Container(color: Colors.blue, height: 100),\n    ),\n  ],\n)\n\n// Flexible: comme Expanded mais le widget\n// peut être PLUS PETIT que l'espace disponible\nFlexible(\n  flex: 1,\n  child: Text("Texte long qui peut déborder..."),\n)`,
+       quiz_q:'Quelle est la différence entre Expanded et Flexible ?',
+       quiz_opts:['Aucune différence','Expanded force la taille max, Flexible permet d\'être plus petit','Flexible est plus rapide','Expanded est déprécié'],
+       quiz_a:'Expanded force la taille max, Flexible permet d\'être plus petit'},
+    ]
+  },
+  {
+    id:'p3', label:'Phase 3', title:'Layouts Avancés', color:'#8B5CF6', emoji:'🎨',
+    lessons:[
+      {id:'p3l1', title:'Stack & Positioned', sub:'Superposer des widgets',
+       analogy:'Comme position: absolute en CSS — pour superposer des éléments',
+       explanation:'Stack empile les widgets les uns sur les autres. Positioned contrôle la position exacte.',
+       code:`Stack(\n  children: [\n    // Widget de base (fond)\n    Container(width: 300, height: 200, color: Colors.blue),\n    \n    // Widget positionné en haut à droite\n    Positioned(\n      top: 10,\n      right: 10,\n      child: Container(\n        padding: EdgeInsets.all(6),\n        color: Colors.red,\n        child: Text("NOUVEAU", style: TextStyle(color: Colors.white)),\n      ),\n    ),\n    \n    // Widget centré sur le fond\n    Positioned.fill(\n      child: Center(child: Text("Centré", style: TextStyle(color: Colors.white, fontSize: 24))),\n    ),\n  ],\n)`,
+       quiz_q:'Quel widget pour superposer des éléments comme position:absolute CSS ?',
+       quiz_opts:['Overlay','Stack','Layer','ZIndex'],
+       quiz_a:'Stack'},
+      {id:'p3l2', title:'ListView & GridView', sub:'Listes et grilles scrollables',
+       analogy:'ListView = liste HTML scrollable. GridView = grille CSS grid avec scroll',
+       explanation:'Pour afficher de nombreux éléments, utilise ListView.builder ou GridView.builder pour les performances.',
+       code:`// ListView classique\nListView(\n  children: [Text("Item 1"), Text("Item 2")],\n)\n\n// ListView.builder — MEILLEUR pour longues listes\nListView.builder(\n  itemCount: 50,\n  itemBuilder: (context, index) {\n    return ListTile(\n      leading: Icon(Icons.person),\n      title: Text("Contact $index"),\n      subtitle: Text("Sous-titre"),\n      trailing: Icon(Icons.arrow_forward_ios),\n      onTap: () => print("Cliqué: $index"),\n    );\n  },\n)\n\n// GridView.builder\nGridView.builder(\n  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(\n    crossAxisCount: 2,     // 2 colonnes\n    crossAxisSpacing: 8,\n    mainAxisSpacing: 8,\n  ),\n  itemCount: 20,\n  itemBuilder: (context, index) {\n    return Container(color: Colors.blue, child: Text("$index"));\n  },\n)`,
+       quiz_q:'Quel ListView est recommandé pour les longues listes ?',
+       quiz_opts:['ListView()','ListView.scrollable()','ListView.builder()','ListView.infinite()'],
+       quiz_a:'ListView.builder()'},
+      {id:'p3l3', title:'Padding, Margin & Alignment', sub:'Espacement et alignement',
+       analogy:'Comme padding, margin et text-align en CSS',
+       explanation:'Padding est un widget dédié. margin s\'utilise dans Container. Align contrôle la position.',
+       code:`// Widget Padding (équivalent CSS padding)\nPadding(\n  padding: EdgeInsets.all(16),           // tous côtés\n  // ou EdgeInsets.only(top:8, left:12), // côtés spécifiques\n  // ou EdgeInsets.symmetric(vertical: 8, horizontal: 16),\n  child: Text("Avec padding"),\n)\n\n// Align — positionner un enfant\nAlign(\n  alignment: Alignment.bottomRight,\n  child: Text("En bas à droite"),\n)\n\n// Container avec margin (CSS: margin extérieur)\nContainer(\n  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),\n  child: Text("Avec marge"),\n)`,
+       quiz_q:'Quel widget Flutter est équivalent au CSS padding ?',
+       quiz_opts:['Margin','Space','Padding','Gap'],
+       quiz_a:'Padding'},
+      {id:'p3l4', title:'Wrap & Flow', sub:'Disposition flexible multi-lignes',
+       analogy:'Comme flex-wrap: wrap en CSS — les éléments passent à la ligne',
+       explanation:'Wrap place les widgets côte à côte et passe à la ligne quand il n\'y a plus de place.',
+       code:`Wrap(\n  spacing: 8,           // espace horizontal entre items\n  runSpacing: 8,        // espace vertical entre lignes\n  alignment: WrapAlignment.center,\n  children: [\n    Chip(label: Text("Flutter")),\n    Chip(label: Text("Dart")),\n    Chip(label: Text("Mobile")),\n    Chip(label: Text("iOS")),\n    Chip(label: Text("Android")),\n    Chip(label: Text("Senior")),\n  ],\n)`,
+       quiz_q:'Quel widget permet d\'afficher des éléments qui passent à la ligne automatiquement ?',
+       quiz_opts:['Row','Column','Wrap','Flex'],
+       quiz_a:'Wrap'},
+    ]
+  },
+  {
+    id:'p4', label:'Phase 4', title:'Interactivité', color:'#F59E0B', emoji:'👆',
+    lessons:[
+      {id:'p4l1', title:'Boutons', sub:'ElevatedButton, TextButton, IconButton',
+       analogy:'Comme <button> en HTML avec différents styles',
+       explanation:'Flutter propose plusieurs types de boutons. Chaque bouton a un style différent.',
+       code:`// Bouton principal (fond coloré)\nElevatedButton(\n  onPressed: () => print("Cliqué !"),\n  style: ElevatedButton.styleFrom(\n    backgroundColor: Colors.green,\n    foregroundColor: Colors.white,\n    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),\n    borderRadius: BorderRadius.circular(12),\n  ),\n  child: Text("Valider"),\n)\n\n// Bouton texte (sans fond)\nTextButton(\n  onPressed: () {},\n  child: Text("Annuler"),\n)\n\n// Bouton icône\nIconButton(\n  icon: Icon(Icons.favorite, color: Colors.red),\n  onPressed: () {},\n)\n\n// Bouton avec icône + texte\nElevatedButton.icon(\n  icon: Icon(Icons.save),\n  label: Text("Enregistrer"),\n  onPressed: () {},\n)`,
+       quiz_q:'Quel bouton Flutter a un fond coloré par défaut ?',
+       quiz_opts:['TextButton','OutlinedButton','IconButton','ElevatedButton'],
+       quiz_a:'ElevatedButton'},
+      {id:'p4l2', title:'TextField & Forms', sub:'Saisie de texte et formulaires',
+       analogy:'Comme <input> et <form> en HTML',
+       explanation:'TextField capture la saisie. TextEditingController récupère la valeur.',
+       code:`// Controller pour récupérer la valeur\nfinal TextEditingController _controller = TextEditingController();\n\n// TextField de base\nTextField(\n  controller: _controller,\n  decoration: InputDecoration(\n    labelText: "Email",\n    hintText: "exemple@email.com",\n    prefixIcon: Icon(Icons.email),\n    border: OutlineInputBorder(\n      borderRadius: BorderRadius.circular(12),\n    ),\n  ),\n  keyboardType: TextInputType.emailAddress,\n  onChanged: (value) => print("Tapé: $value"),\n  onSubmitted: (value) => print("Validé: $value"),\n)\n\n// Récupérer la valeur\nString valeur = _controller.text;`,
+       quiz_q:'Quel objet récupère la valeur d\'un TextField ?',
+       quiz_opts:['TextValue','InputController','TextEditingController','FieldState'],
+       quiz_a:'TextEditingController'},
+      {id:'p4l3', title:'GestureDetector', sub:'Détecter les gestes tactiles',
+       analogy:'Comme addEventListener("click") en JS mais pour tous les gestes mobiles',
+       explanation:'GestureDetector détecte tap, double tap, long press, swipe, etc.',
+       code:`GestureDetector(\n  onTap: () => print("Simple tap"),\n  onDoubleTap: () => print("Double tap"),\n  onLongPress: () => print("Appui long"),\n  onHorizontalDragEnd: (details) {\n    if (details.velocity.pixelsPerSecond.dx > 0) {\n      print("Swipe droite");\n    } else {\n      print("Swipe gauche");\n    }\n  },\n  child: Container(\n    width: 200, height: 100,\n    color: Colors.blue,\n    child: Center(child: Text("Touche-moi !")),\n  ),\n)`,
+       quiz_q:'Quel widget Flutter détecte le tap, double tap et swipe ?',
+       quiz_opts:['TouchDetector','GestureDetector','ClickListener','TapWidget'],
+       quiz_a:'GestureDetector'},
+      {id:'p4l4', title:'StatefulWidget', sub:'Widgets avec état dynamique',
+       analogy:'Comme les composants React avec useState() — l\'interface se met à jour',
+       explanation:'StatefulWidget permet de changer l\'interface en réponse aux actions. setState() déclenche le rafraîchissement.',
+       code:`class Compteur extends StatefulWidget {\n  const Compteur({super.key});\n\n  @override\n  State<Compteur> createState() => _CompteurState();\n}\n\nclass _CompteurState extends State<Compteur> {\n  int _count = 0; // l'état local\n\n  void _incrementer() {\n    setState(() {   // setState = dit à Flutter de redessiner\n      _count++;\n    });\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return Scaffold(\n      body: Center(\n        child: Column(\n          mainAxisAlignment: MainAxisAlignment.center,\n          children: [\n            Text("$_count", style: TextStyle(fontSize: 64, fontWeight: FontWeight.bold)),\n            SizedBox(height: 20),\n            ElevatedButton(\n              onPressed: _incrementer,\n              child: Text("Incrémenter"),\n            ),\n          ],\n        ),\n      ),\n    );\n  }\n}`,
+       quiz_q:'Quelle méthode déclenche le redessin dans StatefulWidget ?',
+       quiz_opts:['rebuild()','update()','setState()','refresh()'],
+       quiz_a:'setState()'},
+    ]
+  },
+  {
+    id:'p5', label:'Phase 5', title:'Navigation', color:'#EF4444', emoji:'🧭',
+    lessons:[
+      {id:'p5l1', title:'Navigator basique', sub:'Push, Pop entre pages',
+       analogy:'Comme window.location.href en JS mais avec un historique de navigation en pile',
+       explanation:'Navigator gère une pile de pages. push ajoute une page, pop revient en arrière.',
+       code:`// Aller vers une nouvelle page\nNavigator.push(\n  context,\n  MaterialPageRoute(\n    builder: (context) => DetailPage(id: 42),\n  ),\n);\n\n// Revenir en arrière\nNavigator.pop(context);\n\n// Revenir avec une valeur\nNavigator.pop(context, "résultat");\n\n// Remplacer la page courante\nNavigator.pushReplacement(\n  context,\n  MaterialPageRoute(builder: (context) => HomePage()),\n);\n\n// Aller à une page et vider tout l'historique\nNavigator.pushAndRemoveUntil(\n  context,\n  MaterialPageRoute(builder: (context) => LoginPage()),\n  (route) => false,\n);`,
+       quiz_q:'Quel Navigator revient à la page précédente ?',
+       quiz_opts:['Navigator.back()','Navigator.pop()','Navigator.return()','Navigator.previous()'],
+       quiz_a:'Navigator.pop()'},
+      {id:'p5l2', title:'Routes nommées', sub:'Navigation par nom de route',
+       analogy:'Comme les routes /home, /profil en ReactJS Router',
+       explanation:'Les routes nommées permettent de naviguer via des chemins comme "/home" ou "/profil".',
+       code:`// Dans MaterialApp — définir les routes\nMaterialApp(\n  initialRoute: "/",\n  routes: {\n    "/":        (context) => HomePage(),\n    "/profil":  (context) => ProfilPage(),\n    "/settings":(context) => SettingsPage(),\n  },\n);\n\n// Naviguer vers une route nommée\nNavigator.pushNamed(context, "/profil");\n\n// Avec des arguments\nNavigator.pushNamed(\n  context,\n  "/detail",\n  arguments: {"id": 42, "nom": "Sadam"},\n);\n\n// Récupérer les arguments dans la page\nfinal args = ModalRoute.of(context)!.settings.arguments as Map;`,
+       quiz_q:'Comment naviguer vers une route nommée ?',
+       quiz_opts:['Navigator.go("/home")','Router.push("/home")','Navigator.pushNamed(context, "/home")','Link.to("/home")'],
+       quiz_a:'Navigator.pushNamed(context, "/home")'},
+    ]
+  },
+  {
+    id:'p6', label:'Phase 6', title:'State Management', color:'#06B6D4', emoji:'🔄',
+    lessons:[
+      {id:'p6l1', title:'setState — State local', sub:'Pour des états simples',
+       analogy:'Comme une variable PHP dans une fonction — local et simple',
+       explanation:'setState est le plus simple. Utilise-le pour des états qui ne concernent qu\'un seul widget.',
+       code:`class MonWidget extends StatefulWidget {\n  @override\n  State<MonWidget> createState() => _MonWidgetState();\n}\n\nclass _MonWidgetState extends State<MonWidget> {\n  bool _estCharge = false;\n  List<String> _items = [];\n\n  Future<void> _charger() async {\n    setState(() => _estCharge = true);\n    \n    // Simuler un appel API\n    await Future.delayed(Duration(seconds: 2));\n    \n    setState(() {\n      _items = ["Item 1", "Item 2", "Item 3"];\n      _estCharge = false;\n    });\n  }\n\n  @override\n  Widget build(BuildContext context) {\n    return _estCharge\n        ? CircularProgressIndicator()\n        : ListView(\n            children: _items.map((i) => ListTile(title: Text(i))).toList(),\n          );\n  }\n}`,
+       quiz_q:'Quand utiliser setState ?',
+       quiz_opts:['Toujours','Pour des états globaux partagés','Pour des états simples locaux à un widget','Jamais en production'],
+       quiz_a:'Pour des états simples locaux à un widget'},
+      {id:'p6l2', title:'Provider', sub:'State management populaire',
+       analogy:'Comme le Context API de React — partage de données entre widgets',
+       explanation:'Provider est le package officiel pour partager des données entre widgets distants.',
+       code:`// 1. Créer un ChangeNotifier\nclass CartProvider extends ChangeNotifier {\n  List<String> _items = [];\n  \n  List<String> get items => _items;\n  int get count => _items.length;\n  \n  void ajouter(String item) {\n    _items.add(item);\n    notifyListeners(); // Notifie tous les widgets qui écoutent\n  }\n  \n  void supprimer(String item) {\n    _items.remove(item);\n    notifyListeners();\n  }\n}\n\n// 2. Fournir le provider (dans main.dart)\nChangeNotifierProvider(\n  create: (context) => CartProvider(),\n  child: MyApp(),\n)\n\n// 3. Lire le provider dans un widget\nfinal cart = Provider.of<CartProvider>(context);\nText("Panier: \${cart.count}");\n\n// 4. Méthode recommandée (pas de rebuild inutile)\nConsumer<CartProvider>(\n  builder: (context, cart, child) {\n    return Text("Items: \${cart.count}");\n  },\n)`,
+       quiz_q:'Quelle méthode de ChangeNotifier déclenche la mise à jour des widgets ?',
+       quiz_opts:['setState()','update()','notifyListeners()','rebuild()'],
+       quiz_a:'notifyListeners()'},
+    ]
+  },
+  {
+    id:'p7', label:'Phase 7', title:'API & Async', color:'#84CC16', emoji:'🌐',
+    lessons:[
+      {id:'p7l1', title:'Future & Async/Await', sub:'Programmation asynchrone',
+       analogy:'Comme async/await en JavaScript — exactement pareil !',
+       explanation:'Dart utilise Future pour les opérations asynchrones. La syntaxe est identique à JS.',
+       code:`// Future = une valeur qui arrive plus tard\nFuture<String> fetchNom() async {\n  await Future.delayed(Duration(seconds: 2)); // Simuler délai réseau\n  return "Sadam";\n}\n\n// Utiliser avec await\nvoid main() async {\n  print("Chargement...");\n  String nom = await fetchNom();\n  print("Bonjour $nom !");\n}\n\n// Gestion d'erreurs\nFuture<List> fetchUsers() async {\n  try {\n    final response = await http.get(Uri.parse("https://api.example.com/users"));\n    if (response.statusCode == 200) {\n      return jsonDecode(response.body);\n    } else {\n      throw Exception("Erreur: \${response.statusCode}");\n    }\n  } catch (e) {\n    print("Erreur: $e");\n    rethrow;\n  }\n}`,
+       quiz_q:'Quel mot-clé attend la fin d\'un Future en Dart ?',
+       quiz_opts:['wait','then','await','sync'],
+       quiz_a:'await'},
+      {id:'p7l2', title:'HTTP & REST API', sub:'Appels réseau avec http package',
+       analogy:'Comme fetch() en JavaScript ou file_get_contents() en PHP',
+       explanation:'Le package http permet de faire des requêtes GET, POST, PUT, DELETE vers des APIs REST.',
+       code:`// pubspec.yaml:\n// dependencies:\n//   http: ^1.1.0\n\nimport "package:http/http.dart" as http;\nimport "dart:convert";\n\n// GET — récupérer des données\nFuture<List<dynamic>> getUsers() async {\n  final url = Uri.parse("https://jsonplaceholder.typicode.com/users");\n  final response = await http.get(url);\n  \n  if (response.statusCode == 200) {\n    return jsonDecode(response.body);\n  }\n  throw Exception("Erreur réseau");\n}\n\n// POST — envoyer des données\nFuture<void> createUser(String nom, String email) async {\n  final url = Uri.parse("https://api.example.com/users");\n  final response = await http.post(\n    url,\n    headers: {"Content-Type": "application/json"},\n    body: jsonEncode({"nom": nom, "email": email}),\n  );\n  print("Statut: \${response.statusCode}");\n}`,
+       quiz_q:'Quel package utiliser pour les requêtes HTTP en Flutter ?',
+       quiz_opts:['axios','fetch','http','dio (les deux marchent)'],
+       quiz_a:'http'},
+      {id:'p7l3', title:'FutureBuilder', sub:'Afficher des données asynchrones',
+       analogy:'Comme .then() en JS mais directement dans l\'interface Flutter',
+       explanation:'FutureBuilder permet d\'afficher un loading, une erreur ou les données selon l\'état du Future.',
+       code:`FutureBuilder<List<dynamic>>(\n  future: getUsers(), // ton Future\n  builder: (context, snapshot) {\n    // En cours de chargement\n    if (snapshot.connectionState == ConnectionState.waiting) {\n      return Center(child: CircularProgressIndicator());\n    }\n    \n    // Erreur\n    if (snapshot.hasError) {\n      return Center(child: Text("Erreur: \${snapshot.error}"));\n    }\n    \n    // Données disponibles\n    if (snapshot.hasData) {\n      final users = snapshot.data!;\n      return ListView.builder(\n        itemCount: users.length,\n        itemBuilder: (context, index) {\n          return ListTile(\n            title: Text(users[index]["name"]),\n            subtitle: Text(users[index]["email"]),\n          );\n        },\n      );\n    }\n    \n    return Text("Aucune donnée");\n  },\n)`,
+       quiz_q:'Quelle propriété de snapshot contient les données chargées ?',
+       quiz_opts:['snapshot.result','snapshot.data','snapshot.value','snapshot.content'],
+       quiz_a:'snapshot.data'},
+    ]
+  },
+  {
+    id:'p8', label:'Phase 8', title:'Stockage Local', color:'#F97316', emoji:'💾',
+    lessons:[
+      {id:'p8l1', title:'SharedPreferences', sub:'Stockage clé-valeur simple',
+       analogy:'Comme localStorage en JavaScript ou les cookies',
+       explanation:'SharedPreferences stocke des données simples (String, int, bool) de façon persistante.',
+       code:`import "package:shared_preferences/shared_preferences.dart";\n\n// ÉCRIRE\nFuture<void> sauvegarder() async {\n  final prefs = await SharedPreferences.getInstance();\n  await prefs.setString("nom", "Sadam");\n  await prefs.setInt("age", 25);\n  await prefs.setBool("connecte", true);\n}\n\n// LIRE\nFuture<void> charger() async {\n  final prefs = await SharedPreferences.getInstance();\n  String? nom = prefs.getString("nom");\n  int? age = prefs.getInt("age");\n  bool? connecte = prefs.getBool("connecte");\n  print("$nom, $age ans, connecté: $connecte");\n}\n\n// SUPPRIMER\nFuture<void> supprimer() async {\n  final prefs = await SharedPreferences.getInstance();\n  await prefs.remove("nom");\n  await prefs.clear(); // Tout supprimer\n}`,
+       quiz_q:'Quel package pour stocker des données simples localement en Flutter ?',
+       quiz_opts:['flutter_storage','shared_preferences','local_store','hive'],
+       quiz_a:'shared_preferences'},
+    ]
+  },
+  {
+    id:'p9', label:'Phase 9', title:'Firebase', color:'#FBBF24', emoji:'🔥',
+    lessons:[
+      {id:'p9l1', title:'Firebase Auth', sub:'Authentification utilisateurs',
+       analogy:'Comme Passport.js en Node.js — gestion des utilisateurs',
+       explanation:'Firebase Auth gère inscription, connexion, déconnexion facilement.',
+       code:`import "package:firebase_auth/firebase_auth.dart";\n\nfinal auth = FirebaseAuth.instance;\n\n// Inscription avec email/password\nFuture<void> inscrire(String email, String mdp) async {\n  try {\n    UserCredential cred = await auth.createUserWithEmailAndPassword(\n      email: email,\n      password: mdp,\n    );\n    print("Inscrit: \${cred.user?.email}");\n  } on FirebaseAuthException catch (e) {\n    print("Erreur: \${e.message}");\n  }\n}\n\n// Connexion\nFuture<void> connecter(String email, String mdp) async {\n  await auth.signInWithEmailAndPassword(email: email, password: mdp);\n}\n\n// Déconnexion\nFuture<void> deconnecter() async {\n  await auth.signOut();\n}\n\n// Utilisateur courant\nUser? user = auth.currentUser;\nprint(user?.email);`,
+       quiz_q:'Quelle méthode Firebase crée un compte avec email/password ?',
+       quiz_opts:['registerUser()','createUserWithEmailAndPassword()','signUpWithEmail()','addUser()'],
+       quiz_a:'createUserWithEmailAndPassword()'},
+      {id:'p9l2', title:'Firestore', sub:'Base de données temps réel',
+       analogy:'Comme MongoDB — base NoSQL en collections et documents',
+       explanation:'Firestore stocke des données en collections/documents et supporte le temps réel.',
+       code:`import "package:cloud_firestore/cloud_firestore.dart";\n\nfinal db = FirebaseFirestore.instance;\n\n// CRÉER un document\nFuture<void> creer() async {\n  await db.collection("users").add({\n    "nom": "Sadam",\n    "age": 25,\n    "ville": "Cotonou",\n    "createdAt": FieldValue.serverTimestamp(),\n  });\n}\n\n// LIRE tous les documents\nFuture<void> lire() async {\n  QuerySnapshot snap = await db.collection("users").get();\n  for (var doc in snap.docs) {\n    print("$\{doc.id}: \${doc.data()}");\n  }\n}\n\n// TEMPS RÉEL — StreamBuilder\nStreamBuilder<QuerySnapshot>(\n  stream: db.collection("messages").snapshots(),\n  builder: (context, snapshot) {\n    if (!snapshot.hasData) return CircularProgressIndicator();\n    final docs = snapshot.data!.docs;\n    return ListView.builder(\n      itemCount: docs.length,\n      itemBuilder: (ctx, i) => Text(docs[i]["texte"]),\n    );\n  },\n)`,
+       quiz_q:'Quelle méthode Firestore écoute les changements en temps réel ?',
+       quiz_opts:['.get()','.listen()','.snapshots()','.watch()'],
+       quiz_a:'.snapshots()'},
+    ]
+  },
+  {
+    id:'p10', label:'Phase 10', title:'Senior & Architecture', color:'#6366F1', emoji:'🏆',
+    lessons:[
+      {id:'p10l1', title:'Clean Architecture', sub:'Structure professionnelle d\'une app',
+       analogy:'Comme MVC/MVP mais plus strict — chaque couche a un rôle précis',
+       explanation:'Clean Architecture sépare le code en 3 couches indépendantes pour la maintenabilité.',
+       code:`// Structure d'un projet Senior Flutter:\nlib/\n├── core/              // Code partagé\n│   ├── constants/\n│   ├── errors/\n│   └── utils/\n│\n├── features/          // Par fonctionnalité\n│   └── auth/\n│       ├── data/          // Couche données\n│       │   ├── datasources/   // API, DB\n│       │   ├── models/        // JSON → Dart\n│       │   └── repositories/  // Implémentation\n│       │\n│       ├── domain/        // Logique métier\n│       │   ├── entities/      // Objets purs\n│       │   ├── repositories/  // Contrats (abstract)\n│       │   └── usecases/      // Cas d'utilisation\n│       │\n│       └── presentation/  // Interface\n│           ├── bloc/         // State management\n│           ├── pages/        // Écrans\n│           └── widgets/      // Composants\n│\n└── main.dart`,
+       quiz_q:'Quelle couche de Clean Architecture contient la logique métier ?',
+       quiz_opts:['data','presentation','domain','core'],
+       quiz_a:'domain'},
+      {id:'p10l2', title:'Tests Flutter', sub:'Unit, Widget & Integration tests',
+       analogy:'Comme Jest en JavaScript — tester son code automatiquement',
+       explanation:'Flutter supporte 3 types de tests. Les tests garantissent la qualité du code Senior.',
+       code:`// Test unitaire (dart)\nimport "package:test/test.dart";\n\nvoid main() {\n  group("Calculs", () {\n    test("addition correcte", () {\n      expect(additionner(2, 3), equals(5));\n      expect(additionner(-1, 1), equals(0));\n    });\n    \n    test("division par zéro", () {\n      expect(() => diviser(5, 0), throwsException);\n    });\n  });\n}\n\n// Test de widget\nimport "package:flutter_test/flutter_test.dart";\n\nwidgetTest("Bouton affiche le bon texte", (WidgetTester tester) async {\n  await tester.pumpWidget(MaterialApp(home: MonWidget()));\n  \n  expect(find.text("Valider"), findsOneWidget);\n  \n  await tester.tap(find.byType(ElevatedButton));\n  await tester.pump();\n  \n  expect(find.text("Chargement..."), findsOneWidget);\n});`,
+       quiz_q:'Combien de types de tests Flutter existe-t-il ?',
+       quiz_opts:['1 (unit)','2 (unit + widget)','3 (unit + widget + integration)','4'],
+       quiz_a:'3 (unit + widget + integration)'},
+      {id:'p10l3', title:'Publication App Store', sub:'Déployer sur iOS et Android',
+       analogy:'Comme déployer un site web — mais sur les stores mobiles',
+       explanation:'La publication nécessite de configurer la signature, les assets et les métadonnées.',
+       code:`// Android — pubspec.yaml\nversion: 1.0.0+1\n// 1.0.0 = version affichée\n// +1 = versionCode (interne)\n\n// Générer l'APK release\nflutter build apk --release\n\n// Générer l'AAB (recommandé pour Google Play)\nflutter build appbundle --release\n\n// iOS (sur Mac uniquement)\nflutter build ios --release\n\n// Checklist avant publication:\n// ✅ Icône app (1024x1024)\n// ✅ Splash screen\n// ✅ Nom et description\n// ✅ Permissions Android/iOS\n// ✅ Clé de signature (keystore)\n// ✅ Tests sur vrais appareils\n// ✅ Screenshots pour les stores`,
+       quiz_q:'Quelle commande génère un APK release pour Android ?',
+       quiz_opts:['flutter publish android','flutter build apk --release','dart build android','flutter deploy --android'],
+       quiz_a:'flutter build apk --release'},
+    ]
+  },
+];
+
+const EXERCISES = [
+  {phase:'Phase 1', title:'Calculatrice Dart', diff:'Facile', color:'#EAF3DE', tc:'#27500A',
+   consigne:'Crée un programme Dart avec:\n- Une fonction multiplier(int a, int b)\n- Une fonction diviser(double a, double b)\n- Affiche dans main() : "5 x 4 = 20" et "10 / 3 = 3.33"',
+   hint:'Utilise double pour diviser, toStringAsFixed(2) pour arrondir'},
+  {phase:'Phase 2', title:'Carte de profil', diff:'Facile', color:'#EAF3DE', tc:'#27500A',
+   consigne:'Crée une page Flutter avec:\n- Un Scaffold avec AppBar "Mon Profil"\n- Un Container centré (200x200) avec fond vert\n- Dedans: Column avec Icon(Icons.person) + Text(ton prénom) + Text("Flutter Dev")',
+   hint:'Center > Container > Column > Icon + Text + Text'},
+  {phase:'Phase 2', title:'Drapeau du Bénin', diff:'Moyen', color:'#FEF3C7', tc:'#92400E',
+   consigne:'Crée le drapeau du Bénin (300x200):\n- Row principal\n- Container vert (flex:1) Color(0xFF008751)\n- Column (flex:2): Container jaune Color(0xFFFCD116) + Container rouge Color(0xFFE8112D)\nUtilise Expanded pour les proportions.',
+   hint:'Row > Expanded(flex:1,vert) + Expanded(flex:2, Column > Expanded(jaune) + Expanded(rouge))'},
+  {phase:'Phase 3', title:'Page de produit', diff:'Moyen', color:'#FEF3C7', tc:'#92400E',
+   consigne:'Crée une page e-commerce avec:\n- AppBar "Produit"\n- Stack: Image/Container (fond coloré) + badge "PROMO" en haut à droite\n- En dessous: Text prix, Text description\n- FloatingActionButton "Ajouter au panier"',
+   hint:'Scaffold > Stack(Container, Positioned(badge)) + Column(prix, desc) + FAB'},
+  {phase:'Phase 4', title:'Compteur interactif', diff:'Moyen', color:'#FEF3C7', tc:'#92400E',
+   consigne:'Crée un StatefulWidget compteur avec:\n- Affiche un nombre (commence à 0)\n- Bouton "+" pour incrémenter\n- Bouton "-" pour décrémenter (minimum 0)\n- Bouton "Reset" pour remettre à 0\n- La couleur du nombre change selon la valeur (vert si >0, rouge si 0)',
+   hint:'StatefulWidget + setState + int _count + if (_count > 0) Colors.green else Colors.red'},
+  {phase:'Phase 4', title:'Formulaire de connexion', diff:'Difficile', color:'#FCEBEB', tc:'#791F1F',
+   consigne:'Crée un formulaire avec:\n- TextField Email (avec validation: doit contenir @)\n- TextField Mot de passe (obscureText: true)\n- ElevatedButton "Connexion"\n- Si valide: affiche "Bienvenue !" avec SnackBar\n- Si invalide: affiche les erreurs sous les champs',
+   hint:'Form + GlobalKey<FormState> + TextFormField + validator + _formKey.currentState!.validate()'},
+  {phase:'Phase 5', title:'App 3 pages', diff:'Difficile', color:'#FCEBEB', tc:'#791F1F',
+   consigne:'Crée une app avec 3 pages:\n- HomePage: boutons pour naviguer vers les autres\n- ProfilPage: affiche un profil factice, bouton retour\n- SettingsPage: liste de 3 paramètres avec Switch\nUtilise Navigator.push et Navigator.pop.',
+   hint:'3 classes StatelessWidget + Navigator.push(MaterialPageRoute) + Navigator.pop'},
+  {phase:'Phase 7', title:'Liste utilisateurs API', diff:'Difficile', color:'#FCEBEB', tc:'#791F1F',
+   consigne:'Appelle l\'API publique: https://jsonplaceholder.typicode.com/users\nAffiche dans un ListView.builder:\n- Chaque user: leading CircleAvatar (initiale), title nom, subtitle email\n- Gère le loading (CircularProgressIndicator) et les erreurs\nUtilise FutureBuilder.',
+   hint:'FutureBuilder + http.get + jsonDecode + ListView.builder + ListTile'},
+  {phase:'Phase 10', title:'Mini app complète', diff:'Expert', color:'#EDE9FE', tc:'#4C1D95',
+   consigne:'Crée une mini app de notes avec:\n- Page liste: affiche toutes les notes (ListView)\n- FAB pour ajouter une note (TextField dans AlertDialog)\n- Swipe to delete sur chaque note\n- Compteur de notes dans AppBar\n- Stockage avec SharedPreferences (persistance)\nArchitecture: StatefulWidget + Provider ou setState',
+   hint:'StatefulWidget + List<String> notes + showDialog + Dismissible + SharedPreferences'},
+];
+
+let state = {
+  openLesson: null,
+  activePhase: 'all',
+  quizPhase: 'all',
+  quizIndex: 0,
+  quizScore: 0,
+  quizAnswered: 0,
+  quizQuestions: [],
+  completed: JSON.parse(localStorage.getItem('fc_completed') || '[]'),
+  quizScores: JSON.parse(localStorage.getItem('fc_quizscores') || '[]'),
+  selectedEx: null,
+  exFilter: 'all',
+};
+
+function saveState() {
+  localStorage.setItem('fc_completed', JSON.stringify(state.completed));
+  localStorage.setItem('fc_quizscores', JSON.stringify(state.quizScores));
+}
+
+function getApiKey() { return localStorage.getItem('fc_apikey') || ''; }
+
+function showSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'progress') renderProgress();
+  if (name === 'settings') {
+    const k = getApiKey();
+    if (k) document.getElementById('api-key-input').value = k;
+  }
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (key) { localStorage.setItem('fc_apikey', key); showToast('Clé API enregistrée !'); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function cc(code) {
+  return code
+    .replace(/\b(void|int|String|bool|double|var|final|const|class|extends|return|async|await|Future|List|Map|if|else|for|in|new|null|true|false|this|super|override|abstract|static|import|export|try|catch|throw|rethrow|late)\b/g, '<span class="kw">$1</span>')
+    .replace(/"([^"]*)"/g, '<span class="str">"$1"</span>')
+    .replace(/\/\/([^\n]*)/g, '<span class="cm">//$1</span>')
+    .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+}
+
+// ============= LEARN =============
+function buildLearn() {
+  const nav = document.getElementById('phases-nav');
+  nav.innerHTML = '<button class="phase-btn active" onclick="filterPhase(\'all\',this)">Toutes</button>';
+  CURRICULUM.forEach(p => {
+    nav.innerHTML += `<button class="phase-btn" onclick="filterPhase('${p.id}',this)" style="--pc:${p.color}">${p.emoji} ${p.label}</button>`;
+  });
+  renderLessons();
+}
+
+function filterPhase(id, btn) {
+  state.activePhase = id;
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLessons();
+}
+
+function renderLessons() {
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = '';
+  const phases = state.activePhase === 'all' ? CURRICULUM : CURRICULUM.filter(p => p.id === state.activePhase);
+  phases.forEach(phase => {
+    list.innerHTML += `<div class="card-sm" style="background:${phase.color}22;border:1px solid ${phase.color}44;margin-bottom:6px">
+      <b style="color:${phase.color};font-size:13px">${phase.emoji} ${phase.title}</b>
+    </div>`;
+    phase.lessons.forEach(lesson => {
+      const done = state.completed.includes(lesson.id);
+      list.innerHTML += `
+      <div class="lesson" id="lesson-${lesson.id}">
+        <div class="lesson-head" onclick="toggleLesson('${lesson.id}')">
+          <div class="lesson-icon" style="background:${phase.color}22">
+            ${done ? '<span style="color:'+phase.color+';font-size:20px">✓</span>' : '<span style="color:'+phase.color+'">📖</span>'}
+          </div>
+          <div class="lesson-info">
+            <div class="lesson-title">${lesson.title}</div>
+            <div class="lesson-sub">${lesson.sub}</div>
+          </div>
+          <span class="lesson-arrow">›</span>
+        </div>
+        <div class="lesson-body">
+          <div class="analogy">${lesson.analogy}</div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6">${lesson.explanation}</p>
+          <div class="code">${cc(lesson.code)}</div>
+          <button class="btn" style="background:${phase.color}" onclick="markDone('${lesson.id}')">
+            ${done ? '✓ Complété' : 'Marquer comme vu'}
+          </button>
+        </div>
+      </div>`;
+    });
+  });
+}
+
+function toggleLesson(id) {
+  const el = document.getElementById('lesson-' + id);
+  const wasOpen = el.classList.contains('open');
+  document.querySelectorAll('.lesson.open').forEach(l => l.classList.remove('open'));
+  if (!wasOpen) el.classList.add('open');
+}
+
+function markDone(id) {
+  if (!state.completed.includes(id)) state.completed.push(id);
+  else state.completed = state.completed.filter(x => x !== id);
+  saveState();
+  renderLessons();
+  showToast('Progression sauvegardée !');
+}
+
+// ============= QUIZ =============
+function buildQuizSection() {
+  const ps = document.getElementById('quiz-phase-select');
+  ps.innerHTML = '<div style="display:flex;gap:6px;flex-wrap:wrap">';
+  ps.innerHTML += '<button class="phase-btn active" style="font-size:11px;padding:5px 10px" onclick="setQuizPhase(\'all\',this)">Toutes</button>';
+  CURRICULUM.forEach(p => {
+    ps.innerHTML += `<button class="phase-btn" style="font-size:11px;padding:5px 10px" onclick="setQuizPhase('${p.id}',this)">${p.emoji} ${p.label}</button>`;
+  });
+  ps.innerHTML += '</div>';
+  prepareQuiz();
+}
+
+function setQuizPhase(id, btn) {
+  state.quizPhase = id;
+  document.querySelectorAll('#quiz-phase-select .phase-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  prepareQuiz();
+}
+
+function prepareQuiz() {
+  state.quizIndex = 0; state.quizScore = 0; state.quizAnswered = 0;
+  const phases = state.quizPhase === 'all' ? CURRICULUM : CURRICULUM.filter(p => p.id === state.quizPhase);
+  state.quizQuestions = [];
+  phases.forEach(p => p.lessons.forEach(l => {
+    state.quizQuestions.push({ q: l.quiz_q, opts: l.quiz_opts, a: l.quiz_a, phase: p.title });
+  }));
+  state.quizQuestions = state.quizQuestions.sort(() => Math.random() - 0.5);
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const total = state.quizQuestions.length;
+  document.getElementById('q-score').textContent = state.quizScore + '/' + state.quizAnswered;
+  document.getElementById('q-progress').style.width = (state.quizIndex / total * 100) + '%';
+  const qc = document.getElementById('quiz-content');
+  if (state.quizIndex >= total) {
+    const pct = Math.round(state.quizScore / total * 100);
+    state.quizScores.push(pct); saveState();
+    qc.innerHTML = `<div class="q-card" style="text-align:center;padding:32px">
+      <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
+      <div style="font-size:32px;font-weight:700;color:var(--green)">${state.quizScore}/${total}</div>
+      <div style="font-size:18px;font-weight:600;margin:8px 0">${pct}%</div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:20px">${pct>=80?'Excellent ! Tu maîtrises bien !':pct>=60?'Bien joué ! Continue !':'Continue tes révisions !'}</p>
+      <button class="btn" onclick="prepareQuiz()">Recommencer</button>
+    </div>`;
+    return;
+  }
+  const q = state.quizQuestions[state.quizIndex];
+  document.getElementById('q-phase-label').textContent = q.phase;
+  const opts = q.opts.map(o => `<button class="opt" onclick="answerQuiz('${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)">${o}</button>`).join('');
+  qc.innerHTML = `<div class="q-card">
+    <div class="q-num">Question ${state.quizIndex+1} / ${total}</div>
+    <div class="q-text">${q.q}</div>
+    <div>${opts}</div>
+  </div>`;
+}
+
+function answerQuiz(chosen, correct, btn) {
+  state.quizAnswered++;
+  const allBtns = document.querySelectorAll('.opt');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    else if (b === btn && chosen !== correct) b.classList.add('wrong');
+  });
+  if (chosen === correct) state.quizScore++;
+  document.getElementById('q-score').textContent = state.quizScore + '/' + state.quizAnswered;
+  setTimeout(() => { state.quizIndex++; renderQuiz(); }, 1200);
+}
+
+// ============= EXERCISES =============
+function buildExercises() {
+  checkApiKey();
+  renderExList();
+}
+
+function checkApiKey() {
+  const el = document.getElementById('ex-api-check');
+  if (!getApiKey()) {
+    el.innerHTML = `<div class="api-banner">⚠️ Ajoute ta clé API dans Réglages pour la correction automatique IA</div>`;
+  } else { el.innerHTML = ''; }
+}
+
+function filterEx(f) { state.exFilter = f; renderExList(); }
+
+function renderExList() {
+  const list = document.getElementById('ex-list');
+  const detail = document.getElementById('ex-detail-view');
+  list.style.display = 'block'; detail.style.display = 'none';
+  const exs = state.exFilter === 'all' ? EXERCISES : EXERCISES.filter(e => e.diff === state.exFilter);
+  list.innerHTML = '';
+  exs.forEach((ex, i) => {
+    const realIndex = EXERCISES.indexOf(ex);
+    list.innerHTML += `<div class="ex-card" onclick="openExercise(${realIndex})">
+      <div class="ex-title">${ex.title}</div>
+      <div class="ex-meta">
+        <span class="phase-label">${ex.phase}</span>
+        <span class="diff-pill" style="background:${ex.color};color:${ex.tc}">${ex.diff}</span>
+      </div>
+    </div>`;
+  });
+}
+
+function openExercise(i) {
+  state.selectedEx = i;
+  const ex = EXERCISES[i];
+  document.getElementById('ex-list').style.display = 'none';
+  const detail = document.getElementById('ex-detail-view');
+  detail.style.display = 'block';
+  detail.innerHTML = `
+    <button class="btn btn-secondary" style="width:auto;margin-bottom:12px;padding:8px 16px" onclick="renderExList()">← Retour</button>
+    <div class="ex-detail">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <span style="font-size:18px;font-weight:700">${ex.title}</span>
+        <span class="diff-pill" style="background:${ex.color};color:${ex.tc}">${ex.diff}</span>
+      </div>
+      <div class="consigne-box">${ex.consigne.replace(/\n/g,'<br>')}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">💡 Indice: ${ex.hint}</div>
+      <textarea id="ex-code" placeholder="// Écris ton code Flutter ici...\n\nimport 'package:flutter/material.dart';\n\nvoid main() {\n  runApp(MyApp());\n}"></textarea>
+      <button class="btn" id="correct-btn" onclick="corrigerExercice()">Corriger avec IA</button>
+      <div id="ex-result"></div>
+    </div>`;
+}
+
+async function corrigerExercice() {
+  const apiKey = getApiKey();
+  if (!apiKey) { showToast('Ajoute ta clé API dans Réglages !'); return; }
+  const code = document.getElementById('ex-code').value.trim();
+  if (!code) { showToast('Écris ton code dabord !'); return; }
+  const btn = document.getElementById('correct-btn');
+  btn.disabled = true; btn.textContent = 'Correction en cours...';
+  const resultEl = document.getElementById('ex-result');
+  resultEl.innerHTML = '<div class="loading"><div class="spinner"></div>L\'IA analyse ton code...</div>';
+  const ex = EXERCISES[state.selectedEx];
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: `Tu es un formateur Flutter expert et bienveillant.
+
+Exercice: "${ex.title}" (${ex.diff})
+Consigne: ${ex.consigne}
+
+Code soumis par l'élève:
+\`\`\`dart
+${code}
+\`\`\`
+
+Évalue ce code en français de façon pédagogique et encourageante. Structure ta réponse:
+VERDICT: [Correct / Partiellement correct / Incorrect]
+
+Points positifs:
+• ...
+
+Erreurs / Améliorations:
+• ...
+
+Conseil senior:
+...
+
+(Si incorrect, montre brièvement la correction)` }]
+      })
+    });
+    const data = await resp.json();
+    const txt = data.content?.[0]?.text || 'Erreur de réponse';
+    const v = txt.toLowerCase();
+    const cls = v.includes('incorrect') && !v.includes('partiellement') ? 'ko' : v.includes('partiellement') ? 'partial' : 'ok';
+    resultEl.innerHTML = `<div class="result ${cls}">${txt}</div>`;
+  } catch (e) {
+    resultEl.innerHTML = `<div class="result ko">Erreur: ${e.message}\n\nVérifie ta clé API dans Réglages.</div>`;
+  }
+  btn.disabled = false; btn.textContent = 'Corriger avec IA';
+}
+
+// ============= PROGRESS =============
+function renderProgress() {
+  const allLessons = CURRICULUM.flatMap(p => p.lessons);
+  const total = allLessons.length;
+  const done = state.completed.length;
+  document.getElementById('prog-num').textContent = done;
+  document.getElementById('prog-total').textContent = 'sur ' + total + ' leçons';
+  document.getElementById('level-badge').textContent = 'Niveau: ' + (done < 5 ? 'Débutant' : done < 15 ? 'Intermédiaire' : done < 25 ? 'Avancé' : 'Senior');
+
+  const bars = document.getElementById('phase-bars');
+  bars.innerHTML = '<p style="font-size:14px;font-weight:600;margin-bottom:12px">Progression par phase</p>';
+  CURRICULUM.forEach(p => {
+    const pDone = p.lessons.filter(l => state.completed.includes(l.id)).length;
+    const pct = Math.round(pDone / p.lessons.length * 100);
+    bars.innerHTML += `<div class="phase-progress">
+      <div class="phase-label-row"><span>${p.emoji} ${p.title}</span><span style="color:var(--green);font-weight:600">${pDone}/${p.lessons.length}</span></div>
+      <div class="pbar"><div class="pbar-fill" style="width:${pct}%;background:${p.color}"></div></div>
+    </div>`;
+  });
+
+  const avg = state.quizScores.length ? Math.round(state.quizScores.reduce((a,b)=>a+b,0)/state.quizScores.length) : null;
+  document.getElementById('quiz-avg').textContent = avg ? avg + '%' : '-';
+}
+
+function resetProgress() {
+  if (confirm('Réinitialiser toute ta progression ?')) {
+    state.completed = []; state.quizScores = [];
+    localStorage.removeItem('fc_completed');
+    localStorage.removeItem('fc_quizscores');
+    renderProgress(); showToast('Progression réinitialisée');
+  }
+}
+
+// ============= INIT =============
+buildLearn();
+buildQuizSection();
+buildExercises();
+renderProgress();
+</script>
+</body>
+</html>
